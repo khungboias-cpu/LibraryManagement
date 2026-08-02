@@ -3,22 +3,29 @@
 Database::Database() {
     driver = nullptr;
     conn = nullptr;
+
+    const char* env_host = std::getenv("DB_HOST");
+    const char* env_user = std::getenv("DB_USER");
+    const char* env_pass = std::getenv("DB_PASS");
+    const char* env_name = std::getenv("DB_NAME");
+
+    host = env_host ? env_host : "tcp://127.0.0.1:3306";
+    user = env_user ? env_user : "root";
+    pass = env_pass ? env_pass : "260826";
+    db_name = env_name ? env_name : "LibraryManagement";
 }
 
 Database::~Database() {
-    
     if (conn) {
         delete conn;
+        conn = nullptr;
     }
 }
 
 bool Database::connect() {
     try {
-        
         driver = get_driver_instance();
-        
         conn = driver->connect(host, user, pass);
-        
         conn->setSchema(db_name);
         return true;
     }
@@ -30,35 +37,4 @@ bool Database::connect() {
 
 sql::Connection* Database::getConnection() {
     return conn;
-}
-
-bool Database::executeQuery(const std::string& query) {
-    sql::Statement* stmt = nullptr;
-    try {
-        stmt = conn->createStatement();
-        stmt->execute(query);
-        delete stmt; 
-        return true;
-    }
-    catch (sql::SQLException& e) {
-        std::cerr << "[-] Loi truy van: " << e.what() << std::endl;
-        if (stmt) delete stmt;
-        return false;
-    }
-}
-
-sql::ResultSet* Database::fetchResult(const std::string& query) {
-    sql::Statement* stmt = nullptr;
-    try {
-        stmt = conn->createStatement();
-        
-        sql::ResultSet* res = stmt->executeQuery(query);
-        delete stmt; 
-        return res;
-    }
-    catch (sql::SQLException& e) {
-        std::cerr << "[-] Loi lay du lieu: " << e.what() << std::endl;
-        if (stmt) delete stmt;
-        return nullptr;
-    }
 }

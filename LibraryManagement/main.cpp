@@ -2,6 +2,8 @@
 #include "BookManager.h"
 #include "ReaderManager.h"
 #include "TransactionManager.h"
+#include <limits>
+#include <iostream>
 
 void displayMenu() {
     std::cout << "\n=== HE THONG QUAN LY MUON TRA SACH TOI UU ===\n";
@@ -31,7 +33,14 @@ int main() {
     int choice;
     do {
         displayMenu();
-        std::cin >> choice;
+        if (!(std::cin >> choice)) {
+            std::cout << "[-] Lua chon khong hop le! Vui long nhap mot so (0-8).\n";
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            continue;
+        }
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
         switch (choice) {
         case 1: bookMgr.addBook(); break;
         case 2: bookMgr.showAllBooks(); break;
@@ -42,8 +51,9 @@ int main() {
         case 7: txMgr.returnBook(); break;
         case 8: txMgr.showActiveBorrows(); break;
         case 0: std::cout << "Tam biet!\n"; break;
-        default: std::cout << "Lua chon khong hop le!\n";
+        default: std::cout << "[-] Lua chon khong hop le! Vui long chon tu 0 den 8.\n";
         }
+
     } while (choice != 0);
 
     return 0;

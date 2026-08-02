@@ -8,28 +8,22 @@
 
 #include <iostream>
 #include <string>
+#include <cstdlib>
 
 class Database {
 private:
-    
     sql::Driver* driver;
     sql::Connection* conn;
 
-    const std::string host = "tcp://127.0.0.1:3306"; 
-    const std::string user = "root";
-    const std::string pass = "260826";
-    const std::string db_name = "LibraryManagement";
+    std::string host;
+    std::string user;
+    std::string pass;
+    std::string db_name;
 
 public:
     Database();
     ~Database();
+
     bool connect();
-
-   
     sql::Connection* getConnection();
-
-    bool executeQuery(const std::string& query);
-
-    
-    sql::ResultSet* fetchResult(const std::string& query);
 };
