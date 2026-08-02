@@ -1,6 +1,8 @@
 #include "BookManager.h"
+#include <iostream>
 #include <iomanip>
-#include <memory> 
+#include <memory>
+#include <limits>
 
 BookManager::BookManager(Database& database) : db(database) {}
 
@@ -12,11 +14,16 @@ void BookManager::addBook() {
     std::getline(std::cin, title);
     std::cout << "Nhap tac gia: ";
     std::getline(std::cin, author);
+
     std::cout << "Nhap so luong: ";
-    std::cin >> quantity;
+    while (!(std::cin >> quantity) || quantity <= 0) {
+        std::cout << "[-] So luong khong hop le (phai la so nguyen duong). Nhap lai: ";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
     try {
-       
         std::unique_ptr<sql::PreparedStatement> pstmt(
             db.getConnection()->prepareStatement(
                 "INSERT INTO Books (title, author, quantity, available) VALUES (?, ?, ?, ?)"
@@ -41,7 +48,8 @@ void BookManager::showAllBooks() {
     if (!res) return;
 
     std::cout << "\n================================ DANH SACH SACH ================================\n";
-    std::cout << std::left << std::setw(10) << "ID"
+    std::cout << std::left
+        << std::setw(10) << "ID"
         << std::setw(30) << "Ten Sach"
         << std::setw(25) << "Tac Gia"
         << std::setw(10) << "Tong"
@@ -91,7 +99,7 @@ void BookManager::searchBook() {
         }
 
         if (!found) {
-            std::cout << "[-] Khong tim thấy sach phu hop!\n";
+            std::cout << "[-] Khong tim thay sach phu hop!\n";
         }
     }
     catch (sql::SQLException& e) {

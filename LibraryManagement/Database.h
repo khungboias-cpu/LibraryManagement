@@ -1,4 +1,5 @@
 #pragma once
+
 #include <mysql_connection.h>
 #include <cppconn/driver.h>
 #include <cppconn/exception.h>
@@ -24,6 +25,11 @@ public:
     Database();
     ~Database();
 
+    Database(const Database&) = delete;
+    Database& operator=(const Database&) = delete;
+
     bool connect();
     sql::Connection* getConnection();
+
+    sql::ResultSet* fetchResult(const std::string& query);
 };

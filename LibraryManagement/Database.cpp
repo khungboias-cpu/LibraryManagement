@@ -1,3 +1,4 @@
+#include <iostream>
 #include "Database.h"
 
 Database::Database() {
@@ -37,4 +38,20 @@ bool Database::connect() {
 
 sql::Connection* Database::getConnection() {
     return conn;
+}
+
+// Bổ sung phương thức fetchResult để phục vụ các hàm showAllBooks, showAllReaders...
+sql::ResultSet* Database::fetchResult(const std::string& query) {
+    if (!conn) {
+        std::cerr << "[-] Chưa kết nối Database!\n";
+        return nullptr;
+    }
+    try {
+        std::unique_ptr<sql::Statement> stmt(conn->createStatement());
+        return stmt->executeQuery(query);
+    }
+    catch (sql::SQLException& e) {
+        std::cerr << "[-] Loi truy van SQL: " << e.what() << std::endl;
+        return nullptr;
+    }
 }
